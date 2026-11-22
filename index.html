@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChaatMap – Street Food Hygiene Guide</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#"><span class="ic">🥘</span>ChaatMap</a>
+    <div class="tabs">
+      <button class="tab active" data-view="explore">🗺️ Explore</button>
+      <button class="tab" data-view="trails">🚶 Food Trails</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="floaty" style="left:6%;top:20%">🌶️</span>
+  <span class="floaty" style="right:8%;top:16%;animation-delay:1s">🥟</span>
+  <span class="floaty" style="left:12%;bottom:12%;animation-delay:2s">🍋</span>
+  <span class="floaty" style="right:14%;bottom:18%;animation-delay:3s">🥙</span>
+  <h1>Eat street food <em>fearlessly.</em></h1>
+  <p>Crowd-sourced hygiene scores for Hyderabad's best roadside vendors — checked for RO water, gloves, covered food and clean surroundings.</p>
+  <div class="searchbar">
+    <input id="search" type="text" placeholder="Search Pani Puri, Dosa, Momos, vendor…" autocomplete="off">
+    <button id="searchBtn">Search</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="stV">0</b><small>Vendors</small></div>
+    <div class="stat"><b id="stR">0</b><small>Hygiene reviews</small></div>
+    <div class="stat"><b id="stS">0</b><small>Hygiene Shields 🛡️</small></div>
+  </div>
+</section>
+
+<main>
+  <!-- EXPLORE -->
+  <section id="view-explore" class="view active">
+    <div class="panel">
+      <div class="month" id="monthBanner"></div>
+      <div class="filters">
+        <div class="pillrow" id="areaPills"><label>Area</label></div>
+        <div class="pillrow" id="specPills"><label>Specialty</label></div>
+        <div class="toolrow">
+          <select id="sort">
+            <option value="score">Sort: Best hygiene</option>
+            <option value="price">Sort: Lowest price</option>
+            <option value="reviews">Sort: Most reviewed</option>
+          </select>
+          <label class="chk"><input type="checkbox" id="fFssai"> ✅ FSSAI verified</label>
+          <label class="chk"><input type="checkbox" id="fRO"> 💧 RO water</label>
+          <label class="chk"><input type="checkbox" id="fOpen"> 🟢 Open now</label>
+          <span class="count" id="count"></span>
+        </div>
+      </div>
+      <div class="mobtoggle">
+        <button class="btn small alt" id="tgList">📋 List</button>
+        <button class="btn small ghost" id="tgMap">🗺️ Map</button>
+      </div>
+      <div class="explore" id="exploreGrid">
+        <div class="list" id="list"></div>
+        <div id="map"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRAILS -->
+  <section id="view-trails" class="view">
+    <div class="panel">
+      <h2 class="sec">Top-Rated Street Food Trails 🚶‍♀️</h2>
+      <p class="sub">Walking routes linking verified, high-hygiene vendors. Tap a trail to draw it on the map.</p>
+      <div class="trail-grid" id="trailGrid"></div>
+      <div id="trailMapWrap"><div id="trailMap"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>Made with 💛 for safer street food • Hygiene Score = 0.40 Water + 0.25 Covered Food + 0.20 Gloves + 0.15 Surroundings</footer>
+
+<!-- Drawer -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<!-- Review modal -->
+<div class="overlay" id="mOverlay" style="z-index:2900"></div>
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="mTitle">Rate hygiene</h3>
+    <small style="color:var(--muted)">Rate only what you observed. Structured ratings keep reviews fair for vendors. 🙏</small>
+    <div id="rateQs"></div>
+    <div class="field">
+      <label>Short comment (optional, max 140 chars)</label>
+      <textarea id="rComment" rows="2" maxlength="140" placeholder="e.g. Used bottled RO water for the puris"></textarea>
+    </div>
+    <div class="field">
+      <label>📷 Add stall photo (optional)</label>
+      <input type="file" id="rPhoto" accept="image/*">
+      <div class="preview" id="rPrev"></div>
+    </div>
+    <div class="field"><label class="chk"><input type="checkbox" id="rFssai"> ✅ I saw a valid FSSAI certificate at the stall</label></div>
+    <div class="field">
+      <label>⚠️ Report a hygiene lapse (optional)</label>
+      <select id="rLapse">
+        <option value="">No lapse observed</option>
+        <option>Unclean / unfiltered water</option>
+        <option>Food left uncovered</option>
+        <option>Handling food bare-handed</option>
+        <option>Garbage / flies nearby</option>
+        <option>Reused oil or stale food</option>
+      </select>
+    </div>
+    <div class="live" id="livePreview">Your score preview: —</div>
+    <div class="d-actions">
+      <button class="btn" id="rSubmit">Submit review</button>
+      <button class="btn ghost" id="rCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
